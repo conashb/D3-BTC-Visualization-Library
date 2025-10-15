@@ -72,13 +72,20 @@
             .style("opacity", 0);
 
         // Load data and draw everything
-        d3.json("../../../../data/json/slice_place.json").then(function(data) {
+        d3.json("slice_place.json").then(function(data) {
             // Court title
             svg.append("text")
                 .attr("class", "title")
                 .attr("x", width / 2)
-                .attr("y", yScale(-60))
-                .text("Slice Placement");
+                .attr("y", yScale(-120))
+                .text(function() {
+                    if (data[0].fhBhFiltered) {
+                        return `Slice Placement- ${data[0].shotFhBh}`
+                    }
+                    else {
+                        return 'Slice Placement'
+                    }
+                });
 
             // Court background
             svg.append("rect")
@@ -113,7 +120,7 @@
                 .attr("stroke-width", d => d.width || 4);
            
             // Arrow constants
-            const fixedLength = 20;
+            const fixedLength = 30;
 
             // Draw trajectories
             svg.selectAll(".trajectory-line-outline")
@@ -136,7 +143,7 @@
                     return yScale(d.shotLocationY + fixedLength * dy / len);
                 })
                 .attr("stroke", "black")
-                .attr("stroke-width", 4);
+                .attr("stroke-width", 1);
 
             svg.selectAll(".trajectory-line")
                 .data(data)
@@ -209,7 +216,7 @@
 
         });
         // Legend (clean style from return chart, using slice logic)
-        const legendY = yScale(-135);  // Adjust vertically as needed
+        const legendY = yScale(-65);
         const legendX = width / 2 - 280;
         const legendGroup = svg.append("g");
 
@@ -224,7 +231,6 @@
             .attr("stroke", "white")
             .attr("stroke-width", 2);
 
-        // Win circle
         legendGroup.append("circle")
             .attr("cx", legendX + 145)
             .attr("cy", legendY - 5)
@@ -232,15 +238,15 @@
             .attr("fill", "#00cc00")
             .attr("stroke", "black");
 
+        // Text for Win
         legendGroup.append("text")
             .attr("x", legendX + 155)
             .attr("y", legendY)
             .attr("text-anchor", "start")
             .attr("fill", "white")
             .style("font-family", "'DM Sans', sans-serif")
-            .text("- Won Point    ");
+            .text("- Win");
 
-        // Loss circle
         legendGroup.append("circle")
             .attr("cx", legendX + 250)
             .attr("cy", legendY - 5)
@@ -248,14 +254,16 @@
             .attr("fill", "red")
             .attr("stroke", "black");
 
+        // Text for Lost
         legendGroup.append("text")
             .attr("x", legendX + 260)
             .attr("y", legendY)
             .attr("text-anchor", "start")
             .attr("fill", "white")
             .style("font-family", "'DM Sans', sans-serif")
-            .text("- Lost Point  ");
-        // Error circle
+            .text("- Lost");
+
+        // Circle for Forehand with grey (error)
         legendGroup.append("circle")
             .attr("cx", legendX + 355)
             .attr("cy", legendY - 5)
@@ -263,6 +271,7 @@
             .attr("fill", "grey")
             .attr("stroke", "black");
 
+        // Text for Out/Net
         legendGroup.append("text")
             .attr("x", legendX + 365)
             .attr("y", legendY)
